@@ -38,7 +38,7 @@ cd experiments
 jupyter nbconvert --to notebook --execute --inplace experiments.ipynb
 ```
 
-The notebook writes the PDF figures to `report/figures/`. The files in `results/` are a saved snapshot.
+The notebook writes the PDF figures to `report/figures/`. The files in `results/` are a saved snapshot. `AI1110_Report.pdf` is the 3 December build (10 pages). `AI1110_Report_rebuilt.pdf` was compiled from `report/` with Tectonic 0.17.0 (11 pages: the references include URLs, and the title date is the build date).
 
 ## Build the report
 
