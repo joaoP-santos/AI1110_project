@@ -9,10 +9,12 @@ gradient descent, which uses the slope, and Newton's method, which also
 uses the curvature. The eigenvalues of the Hessian explain the
 difference. Gradient descent must use one step size for every
 direction, so its speed depends on the condition number $\kappa$, the
-ratio of the largest to the smallest eigenvalue. Newton's method adjusts
-to each direction and does not. In our experiments, standardizing the
-measurements reduces $\kappa$ from about $3.9\times10^{6}$ to $22$.
-Gradient descent then converges in about $2{,}500$ steps, where on the
-raw data it had not converged after $10{,}000$, while Newton's method
-needs fewer than ten steps either way.
+ratio of the largest to the smallest eigenvalue. On the other hand, Newton's method adjusts the step size
+to each direction and its speed is largely independent of $\kappa$. Since measurements vary in units and sizes,
+$\kappa$ is large on raw data. We therefore standardize them, rescaling each to have mean $0$ and standard deviation $1$ on the training
+data. In our experiments, this reduces $\kappa$ from about
+$3.9\times10^{6}$ to $22$. Gradient descent then converges in about
+$2{,}500$ steps on the standardized data, whereas on the original data
+it has still not converged after $10{,}000$. Newton's method needs
+fewer than ten steps in both cases.
 \end{abstract}
