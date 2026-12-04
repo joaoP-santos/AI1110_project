@@ -1,0 +1,72 @@
+% =====================================================================
+%  main.tex  --  MASTER FILE.  Only Member 2 edits this file.
+%  Everyone else edits only their own file in sections/.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\input{macros}
+
+% ---- theorem environments (shared counter) --------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Cancer Detection with Logistic Regression:\\
+       Gradient Descent versus Newton's Method}
+\author{AI1110 Calculus: Final Project\\[2pt]
+        \small Zainab Shahid \quad Ammad Hassan \quad Qamar Muneer Akbar \\[1pt]
+        \small Cheryll Chantell Buys \quad Joao Pedro Santos \quad Beesan Osman}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+
+% ---------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+\input{sections/01_intro}
+
+% ---------------------------------------------------------------------
+\section{Mathematical Preliminaries}\label{sec:prelim}
+This section reviews the calculus and linear algebra we need. Each idea
+is explained for one variable first (\cref{sec:prelim1d}) and then
+extended to many variables (\cref{sec:prelimnd}), so a many-variable
+formula never appears before its one-variable version.
+\Cref{tab:notation} lists the notation we use.
+
+\input{notation}
+\input{sections/02_prelim_1d}
+\input{sections/03_prelim_nd}
+
+% ---------------------------------------------------------------------
+\section{Logistic Regression and Its Optimization}\label{sec:method}
+\input{sections/04_derivations}
+\input{sections/05_algorithms}
+\input{sections/06_results}
+
+% ---------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+\input{sections/07_conclusion}
+
+% ---------------------------------------------------------------------
+% Overleaf ships IEEEtran.bst; the fallback is only for local builds.
+\IfFileExists{IEEEtran.bst}{\bibliographystyle{IEEEtran}}{\bibliographystyle{ieeetr}}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,83 @@
+% 05_algorithms.tex  Part 3.3 (simplified)
+\subsection{Gradient Descent versus Newton's Method}\label{sec:algorithms}
+
+Training means finding the minimizer $\vwopt$ of the loss, which is
+unique by \cref{sec:derivations}. We now state the two methods and use
+the eigenvalues of $H$ to explain why they reach it at very different
+speeds.
+
+\subsubsection{The two methods}
+Gradient descent is the one-variable rule applied along $-\grad$:
+\begin{equation}\label{eq:gdnd}
+  \vw\iter{k+1}=\vw\iter{k}-\alpha\,\grad\bigl(\vw\iter{k}\bigr).
+\end{equation}
+Newton's method comes from the Taylor expansion \eqref{eq:taylornd}. At
+the current point we replace the loss by the paraboloid
+$L(\vw)+\grad\tp\vh+\tfrac12\vh\tp H\vh$ and take the step $\vh$ that
+reaches its lowest point. Setting its gradient with respect to $\vh$,
+which is $\grad+H\vh$, to zero gives
+\begin{equation}\label{eq:newtonnd}
+  H(\vw)\,\vh=-\grad(\vw),\qquad \vw\leftarrow\vw+\vh .
+\end{equation}
+Since $H\succ0$ this is a minimum. Formally $\vh=-H^{-1}\grad$, the
+many-variable version of $-L'/L''$, but in practice we solve the linear
+system instead of inverting $H$, which is cheaper and less prone to
+rounding error.
+
+The two steps point in different directions in general. Gradient descent
+moves along $-\grad$, the steepest downhill direction. Newton's step
+$-H^{-1}\grad$ divides each eigenvector component of the gradient by its
+own curvature, so it is steepest downhill only when all the curvatures
+are equal. When they are not, Newton's step turns away from $-\grad$
+toward the minimizer. This is why the two paths leave the same starting
+point in different directions in \cref{fig:contours}.
+
+\subsubsection{Why gradient descent depends on $\kappa$}
+Near the minimizer $\grad(\vw)\approx H\,(\vw-\vwopt)$, with
+$H=H(\vwopt)$, so the error $\ve\iter{k}=\vw\iter{k}-\vwopt$ obeys
+\[
+  \ve\iter{k+1}=(I-\alpha H)\,\ve\iter{k}.
+\]
+Each error component depends on the others, because $H$ is not
+diagonal. Measuring the error along the eigenvectors,
+$u_j=\vq_j\tp\ve$, removes this coupling:
+\begin{equation}\label{eq:gddecoupled}
+  u_j\iter{k+1}=(1-\alpha\lambda_j)\,u_j\iter{k},
+  \qquad j=1,\dots,d .
+\end{equation}
+This is the one-variable problem \eqref{eq:gderror1d} repeated $d$
+times, once per eigenvector, with $a=\lambda_j$. Now we can read off
+everything from \eqref{eq:alpha1d}. The error goes to zero only if
+every direction does, so we need $0<\alpha<2/\lambda_j$ for all $j$,
+which means
+\begin{equation}\label{eq:stability}
+  0<\alpha<\frac{2}{\lmax}.
+\end{equation}
+The steepest direction limits the step size for all directions. Take the
+safe choice $\alpha=1/\lmax$. The steepest direction is then solved in
+one step, but the flattest direction has its error multiplied by only
+$1-\lmin/\lmax=1-1/\kappa$ each step. If $\kappa$ is large this is very
+close to $1$, so progress is slow, and the number of steps needed grows
+roughly in proportion to $\kappa$. A cleverer $\alpha$ helps by at most
+a factor of about two~\cite[Sec.~9.3]{boyd2004},~\cite[Ch.~3]{nocedal2006}.
+Only the ratio of the curvatures matters.
+
+\subsubsection{Newton's method}
+On the same quadratic model, Newton's step is
+$\vh=-H^{-1}H\ve=-\ve$, which lands exactly on $\vwopt$. In the
+eigenvector directions, each direction $j$ is divided by its own
+curvature $\lambda_j$, so each gets its ideal step $1/\lambda_j$
+whatever $\kappa$ is. Our loss is not exactly quadratic, because $H$
+changes with $\vw$, so Newton needs several steps. But close to
+$\vwopt$ the error roughly squares at each step, so the number of
+correct digits about doubles~\cite[Ch.~3]{nocedal2006}. Far from the
+minimizer a full Newton step may need to be shortened.
+
+\subsubsection{The cost of each step}
+Newton takes fewer steps, but each one costs more. A gradient step needs
+the products $X\vw$ and $X\tp(\vp-\vy)$, about $O(nd)$ operations. A
+Newton step must also build $H$, which costs $O(nd^2)$, and solve
+\eqref{eq:newtonnd}, which costs $O(d^3)$. With $n=569$ and $d=30$ this
+is cheap, so Newton wins easily. For a model with $d=10^6$ weights, $H$
+alone has $10^{12}$ entries, and Newton's method in this form is out of
+reach. \Cref{sec:results} shows how this plays out on the tumor data.

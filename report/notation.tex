@@ -1,0 +1,26 @@
+% notation.tex  Owner: Member 3. Compact symbol table.
+%  Index rule: i counts tumors (1..n); j, l count weights or eigen-
+%  directions (1..d); k counts iterations, written as a superscript (k).
+\begin{table}[t]
+\centering
+\caption{Main notation. Bold lower-case letters are vectors and
+upper-case letters are matrices.}
+\label{tab:notation}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$n=569$, $d=30$        & tumors, measurements        & $L'(w)$, $L''(w)$ & 1-D slope, curvature\\
+$\vx_i\in\R^d$         & measurements of tumor $i$   & $\grad$, $H$      & gradient, Hessian of $L$\\
+$X\in\R^{n\times d}$   & data matrix                 & $\alpha$          & step size\\
+$y_i\in\{0,1\}$        & label, $1=$ malignant       & $\vwopt$          & the minimizer\\
+$\vw\in\R^d$           & weights                     & $\vw\iter{k}$     & $k$-th iterate\\
+$p_i=\sigma(\vw\tp\vx_i)$ & predicted probability    & $\lambda_1\ge\dots\ge\lambda_d$ & eigenvalues of $H$\\
+$L(\vw)$               & loss                        & $\vq_j$           & eigenvector for $\lambda_j$\\
+$\reg=0.01$            & penalty strength            & $\kappa=\lmax/\lmin$ & condition number\\
+$S=\diag\bigl(p_i(1-p_i)\bigr)$ & weights in $H$     & $H\succ0$         & positive definite\\
+\bottomrule
+\end{tabular}
+\end{table}

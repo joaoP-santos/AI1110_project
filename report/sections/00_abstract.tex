@@ -1,0 +1,18 @@
+% 00_abstract.tex  Owner: Member 4 (simplified)
+\begin{abstract}
+We look at how an AI model learns to tell malignant tumors from benign
+ones, and how much of that learning is calculus. A logistic regression
+model is trained on the Breast Cancer Wisconsin (Diagnostic) dataset by
+minimizing a loss function. We derive the gradient and Hessian of the
+loss by hand and use them to compare two ways of minimizing it:
+gradient descent, which uses the slope, and Newton's method, which also
+uses the curvature. The eigenvalues of the Hessian explain the
+difference. Gradient descent must use one step size for every
+direction, so its speed depends on the condition number $\kappa$, the
+ratio of the largest to the smallest eigenvalue. Newton's method adjusts
+to each direction and does not. In our experiments, standardizing the
+measurements reduces $\kappa$ from about $3.9\times10^{6}$ to $22$.
+Gradient descent then converges in about $2{,}500$ steps, where on the
+raw data it had not converged after $10{,}000$, while Newton's method
+needs fewer than ten steps either way.
+\end{abstract}

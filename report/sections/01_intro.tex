@@ -1,0 +1,57 @@
+% =====================================================================
+%  01_intro.tex  --  Part 1.  Owner: Member 1
+% =====================================================================
+Breast cancer is one of the most common cancers in the world, and
+accurate detection is an important part of improving patient
+outcomes. Deciding whether a tumor is malignant or benign means
+weighing many measurements at once, which is difficult to do by
+inspection alone. This is where mathematical methods can support the
+diagnostic process.
+
+This project uses logistic regression to classify breast tumors as
+benign or malignant. The data is the Breast Cancer Wisconsin
+(Diagnostic) dataset from the UCI Machine Learning
+Repository~\cite{uci_wdbc,street1993}, which contains $n=569$ tumor
+samples described by $d=30$ numerical features each. The features come
+from digitized images of fine-needle aspirates of breast masses. Ten
+characteristics of the cell nuclei are measured, among them radius,
+texture, perimeter, area, smoothness and concavity, and each is
+recorded three times, as its mean, its standard error and its worst
+value.
+
+The model does not place a tumor in a class directly. It returns a
+probability between zero and one that the tumor is malignant, which is
+then compared with a threshold to produce a label. The weights that
+turn the 30 measurements into this probability are not known in
+advance, and with 30 of them there is no realistic way to choose them
+by hand. Instead we write down a loss function measuring how far the
+predicted probabilities fall from the true diagnoses, and look for the
+weights that make it as small as possible~\cite{sklearn_bc}. Training
+the model is therefore a minimization problem, and that is what brings
+calculus into a medical classification task.
+
+Not every mistake costs the same. A false positive labels a benign
+tumor as malignant, which leads to an unnecessary follow-up, while a
+false negative labels a malignant tumor as benign and delays
+treatment. The second error is far more serious, so overall accuracy
+on its own is not enough to judge the model, and \cref{sec:results}
+reports sensitivity and specificity alongside it.
+
+Two methods are compared for the minimization: gradient descent and
+Newton's method. Both search for the same weights and start from the same point,
+but they choose their steps differently. Gradient descent uses only the
+slope of the loss and always moves straight downhill, with a step size
+fixed by hand. Newton's method also uses the curvature, which is carried
+by the Hessian matrix. The curvature sets the length of the step, and
+when there are many weights it can also turn the step away from the
+steepest downhill direction. Making the comparison precise calls for derivatives and
+curvature in one variable, then gradients, Hessians, eigenvalues and
+the condition number in many.
+
+The rest of the paper is organized as follows. \Cref{sec:prelim}
+reviews the mathematical tools, first in one variable and then in
+many. \Cref{sec:model,sec:derivations} build the model and derive its
+gradient and Hessian. \Cref{sec:algorithms} states the two algorithms
+and uses the eigenvalues of the Hessian to explain why they converge
+at different speeds. \Cref{sec:results} reports the experiments, and
+\cref{sec:conclusion} concludes.

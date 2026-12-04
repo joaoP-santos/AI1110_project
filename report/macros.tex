@@ -1,0 +1,48 @@
+% =====================================================================
+%  macros.tex  --  shared notation for the whole paper
+%  Owner of this file:   Member 2 (LaTeX repository)
+%  Owner of the symbols: Member 3 (notation)
+%  RULE: do not define a new symbol anywhere else. Ask Member 3 first,
+%        then it gets added here AND to notation.tex.
+% =====================================================================
+
+% ---- number sets and operators -------------------------------------
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\tp}{^{\top}}                       % transpose
+\newcommand{\norm}[1]{\lVert #1 \rVert}          % Euclidean norm
+
+% ---- vectors (bold lower case) and matrices (upper case) -----------
+\newcommand{\vw}{\bm{w}}       % weights, R^d
+\newcommand{\vx}{\bm{x}}       % measurements of one tumor, R^d
+\newcommand{\vy}{\bm{y}}       % labels, R^n
+\newcommand{\vp}{\bm{p}}       % predicted probabilities, R^n
+\newcommand{\vh}{\bm{h}}       % a step / displacement, R^d
+\newcommand{\vv}{\bm{v}}       % a direction, R^d
+\newcommand{\vu}{\bm{u}}       % a vector in eigenvector coordinates, u = Q^T(.)
+\newcommand{\vq}{\bm{q}}       % an eigenvector of H
+\newcommand{\ve}{\bm{e}}      % error vector, e = w - w*
+\newcommand{\vzero}{\bm{0}}
+
+% ---- optimization ---------------------------------------------------
+\newcommand{\wopt}{w^{\star}}          % 1-D minimizer
+\newcommand{\vwopt}{\vw^{\star}}       % minimizer in R^d
+\newcommand{\iter}[1]{^{(#1)}}         % iteration index: w\iter{k} = w^{(k)}
+\newcommand{\grad}{\nabla L}
+
+% ---- regularization strength ----------------------------------------
+% NOTATION FIX (Member 3): the work plan used lambda both for the
+% regularization strength and for the eigenvalues lambda_1..lambda_d of H.
+% Since H = (1/n) X^T S X + (reg) I, that collision would sit inside a
+% single formula. Eigenvalues keep lambda (standard, and kappa uses it);
+% the regulariser becomes mu. To revert, change this one line.
+\newcommand{\reg}{\mu}
+
+% ---- eigenvalues and conditioning ----------------------------------
+\newcommand{\lmax}{\lambda_{\max}}
+\newcommand{\lmin}{\lambda_{\min}}
+
+% ---- drafting aid ---------------------------------------------------
+% Visible placeholder for a number that is not available yet.
+% Member 2: delete this line once every \todo has been filled in.
+\newcommand{\todo}[1]{\textbf{[#1]}}

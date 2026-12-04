@@ -1,0 +1,89 @@
+--- cell 0 ---
+Tumors and measurements: (569, 30)
+First three measurements: ['mean radius' 'mean texture' 'mean perimeter']
+First tumor's lavel: 1
+
+--- cell 1 ---
+Training tumors: 455
+Testing tumors: 114
+
+--- cell 2 ---
+Original radius: 16.02
+Standarized radius: 0.52
+
+--- cell 3 ---
+Starting loss (original): 0.6931
+Starting loss (standardized): 0.6931
+
+--- cell 4 ---
+Before one step: 0.6931
+After one step: 0.526
+
+--- cell 6 ---
+Steps taken:
+--- cell 6 ---
+ 7394
+Loss after step 1: 0.526
+Final loss: 0.1024
+Reached tolerance: True
+
+--- cell 7 ---
+Netwon steps: 7
+Final loss: 0.1024
+Reached tolerance: True
+
+--- cell 8 ---
+Newton steps on original data: 9
+Final loss: 0.1261
+Reached tolerance: True
+
+--- cell 9 ---
+Step size used: 2.3388212210204022e-06
+Steps taken: 10000
+Loss at the last step: 0.219
+Reached tolerance: False
+
+--- cell 10 ---
+Original: min = 0.010000, max = 38666.650783, kappa = 3,866,656.34
+Standardized: min = 0.010001, max = 0.220619, kappa = 22.06
+
+--- cell 11 ---
+Largest weight difference: 4.857569850247323e-07
+Our Newton loss: 0.102421
+Scikit-learn loss: 0.102421
+
+--- cell 12 ---
+
+Standardized measurements at threshold 0.25
+Accuracy: 94.7%
+Sensitivity: 97.6% (41 of 42 malignant tumors detected)
+Specificity: 93.1% (67 of 72 benign tumors identified)
+
+Standardized measurements at threshold 0.1
+Accuracy: 90.4%
+Sensitivity: 100.0% (42 of 42 malignant tumors detected)
+Specificity: 84.7% (61 of 72 benign tumors identified)
+original measurements - Newton
+Accuracy: 93.0%
+Sensitivity: 83.3% (35 of 42 malignant tumors detected)
+Specificity: 98.6% (71 of 72 benign tumors identified)
+
+Standardized measurements - Newton
+Accuracy: 99.1%
+Sensitivity: 97.6% (41 of 42 malignant tumors detected)
+Specificity: 100.0% (72 of 72 benign tumors identified)
+
+--- cell 13 ---
+Step size: 0.29810576159818764
+Steps taken: 2478
+Final loss: 0.1024
+Reached tolerance: True
+
+--- cell 14 ---
+Alpha star: 8.672258177108292
+Steps taken: 90
+
+--- cell 18 ---
+Predicted step-size limit: 9.0654
+5% below limit: distance 0.001000 → 0.000043
+5% above limit: distance 0.001000 → 0.017403

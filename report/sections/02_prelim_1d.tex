@@ -1,0 +1,137 @@
+% 02_prelim_1d.tex  Part 2a: calculus in one variable (simplified)
+\subsection{Calculus in One Variable}\label{sec:prelim1d}
+
+We start with the simplest case, a loss $L(w)$ that depends on a single
+weight $w$. Everything here comes back in \cref{sec:prelimnd} with
+vectors in place of numbers.
+
+\subsubsection{The slope tells us which way to go}
+The derivative $L'(w)$ is the slope of the loss at the current weight.
+If $L'(w)>0$, the loss rises as $w$ grows, so we should make $w$
+smaller. If $L'(w)<0$, we should make $w$ larger. Both cases are one
+rule,
+\begin{equation}\label{eq:gd1d}
+  w \;\leftarrow\; w-\alpha\,L'(w), \qquad \alpha>0 ,
+\end{equation}
+where the step size $\alpha$ is chosen by hand. This is
+\emph{gradient descent}. It works because a small step $h$ changes the
+loss by about $L'(w)\,h$. Taking $h=-\alpha L'(w)$ changes it by about
+$-\alpha L'(w)^2$, which is negative. This only holds for small
+steps, and the next idea tells us how small.
+
+\subsubsection{The curvature tells us how far to go}
+The second derivative $L''(w)$ measures how fast the slope itself
+changes, that is, how sharply the graph bends. A large $L''$ means a
+narrow valley, where the slope goes out of date quickly and a long step
+overshoots. A small $L''$ means a wide, flat valley, where long steps
+are safe. So a good step size should depend on the curvature.
+
+Taylor's theorem~\cite[Ch.~2]{nocedal2006} gives a better local picture
+than the slope alone:
+\begin{equation}\label{eq:taylor1d}
+  L(w+h) \;\approx\; L(w) + L'(w)\,h + \tfrac12\,L''(w)\,h^2 .
+\end{equation}
+The right side is a \textbf{parabola in $h$} that matches the value,
+slope and curvature of $L$ at $w$ (\cref{fig:tangent}). A parabola has
+a lowest point, so we can jump straight to it. Setting the derivative
+of the parabola to zero, $L'(w)+L''(w)\,h=0$, gives
+\begin{equation}\label{eq:newton1d}
+  h = -\frac{L'(w)}{L''(w)},
+  \qquad\text{that is,}\qquad
+  w \;\leftarrow\; w-\frac{L'(w)}{L''(w)} ,
+\end{equation}
+which is a minimum when $L''(w)>0$. This is \textbf{Newton's method}.
+With one variable it moves in the same direction as gradient descent,
+since $L''(w)>0$ does not change the sign of the step. The only
+difference is the step length: gradient descent uses a fixed $\alpha$,
+while Newton uses $1/L''(w)$, so it takes long steps where the valley is
+flat and short steps where it is sharply curved. With many variables the
+curvature can differ from one direction to another, and then the two
+methods no longer move in the same direction
+(\cref{sec:algorithms}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\linewidth, height=4.0cm,
+  axis lines=left, xmin=-0.6, xmax=2.45, ymin=0, ymax=3.6,
+  xlabel={$w$}, ylabel={loss},
+  xtick={0.693147,1.00379,1.6},
+  xticklabels={$\wopt$,$w\iter{1}$,$w\iter{0}$},
+  ytick=\empty, clip=true,
+  legend style={draw=none, font=\scriptsize, at={(0.03,0.97)}, anchor=north west},
+  legend cell align=left]
+  \addplot[very thick, black, domain=-0.6:2.45, samples=120] {exp(x)-2*x};
+  \addlegendentry{$L(w)$}
+  \addplot[thick, blue!70!black, dashed, domain=0.25:2.3, samples=80]
+     {1.75303+2.95303*(x-1.6)+0.5*4.95303*(x-1.6)^2};
+  \addlegendentry{tangent parabola}
+  \addplot[thick, red!70!black, dotted, domain=0.95:2.25, samples=2]
+     {1.75303+2.95303*(x-1.6)};
+  \addlegendentry{tangent line}
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(1.6,1.75303)};
+  \addplot[only marks, mark=*, mark size=1.6pt, blue!70!black]
+     coordinates {(1.00379,0.87272)};
+  \draw[-latex, thick, blue!70!black] (axis cs:1.6,0.32) -- (axis cs:1.00379,0.32)
+     node[midway, above, font=\scriptsize, fill=white, inner sep=1pt] {Newton step};
+  \draw[densely dotted, gray] (axis cs:1.00379,0) -- (axis cs:1.00379,0.87272);
+  \draw[densely dotted, gray] (axis cs:1.6,0) -- (axis cs:1.6,1.75303);
+  \draw[densely dotted, gray] (axis cs:0.693147,0) -- (axis cs:0.693147,0.61371);
+\end{axis}
+\end{tikzpicture}
+\caption{The tangent parabola of $L(w)=e^{w}-2w$ at $w\iter{0}=1.6$.
+The tangent line has no lowest point, but the parabola does. Jumping to
+it is one Newton step, which lands at $w\iter{1}\approx1.00$, close to
+the minimizer $\wopt=\ln 2\approx0.69$.}
+\label{fig:tangent}
+\end{figure}
+
+\subsubsection{One valley}\label{sec:convex1d}
+\begin{proposition}[One valley~\cite{boyd2004}]\label{prop:valley1d}
+If $L''(w)>0$ for every $w$, then $L'(w)=0$ at no more than one point,
+and any such point is the unique global minimizer of $L$.
+\end{proposition}
+\begin{proof}
+Since $L''>0$, the slope $L'$ is strictly increasing, so it can be zero
+at most once. If $L'(\wopt)=0$, then $L'<0$ to the left of $\wopt$ and
+$L'>0$ to the right, so $L$ falls all the way down to $\wopt$ and rises
+after it.
+\end{proof}
+So there is a single valley with no false bottoms, and finding a point
+where the slope is zero means finding the answer.
+
+\subsubsection{A worked example}
+Take
+\begin{equation}\label{eq:quadmodel}
+  L(w)=\tfrac12\,a\,(w-\wopt)^2, \qquad a>0 .
+\end{equation}
+Its slope is $a(w-\wopt)$ and its curvature is the constant $a$. This is
+more general than it looks. By \eqref{eq:taylor1d}, every smooth loss looks like
+this near its minimum, with $a=L''(\wopt)$.
+
+Let $e\iter{k}=w\iter{k}-\wopt$ be the error after $k$ steps. Putting
+$L'(w)=a\,e$ into the gradient descent rule \eqref{eq:gd1d} and
+subtracting $\wopt$ gives
+\begin{equation}\label{eq:gderror1d}
+  e\iter{k+1}=(1-\alpha a)\,e\iter{k}.
+\end{equation}
+Every step multiplies the error by the same factor $1-\alpha a$. The
+error goes to zero from any starting point exactly when
+$|1-\alpha a|<1$, that is,
+\begin{equation}\label{eq:alpha1d}
+  0<\alpha<\frac{2}{a}.
+\end{equation}
+So a sharper valley (larger $a$) forces a smaller step, and a step above
+$2/a$ makes the iterates bounce further away each time. Inside the safe
+range, the closer $1-\alpha a$ is to zero, the faster the error
+shrinks~\cite[Ch.~3]{nocedal2006}.
+
+Newton's method needs no such care. Here $L'(w)/L''(w)=w-\wopt$, so one
+Newton step lands exactly on $\wopt$ from any starting point. It is
+gradient descent with the ideal step $\alpha=1/a$, which gradient
+descent can use only if it knows $a$ in advance.
+
+With one variable there is one curvature and so one ideal step. With
+$d$ variables there are $d$ curvatures, but gradient descent still has
+only one $\alpha$. That is the difficulty the next subsection sets up.

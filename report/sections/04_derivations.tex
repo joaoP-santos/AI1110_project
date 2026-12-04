@@ -1,0 +1,109 @@
+% 04_derivations.tex  Parts 3.1 and 3.2 (simplified)
+% \reg (mu) is the penalty strength. lambda_j is reserved for the
+% eigenvalues of H, see notation.tex.
+\subsection{The Logistic Regression Model}\label{sec:model}
+
+Each tumor has $d$ measurements, collected in a vector $\vx\in\R^d$. A
+weight vector $\vw\in\R^d$ says how much each measurement counts. The
+model combines them into one \emph{score}, $z=\vw\tp\vx$. The score can
+be any real number, so to turn it into a probability we pass it through
+the \emph{sigmoid},
+\begin{equation}\label{eq:sigmoid}
+  p=\sigma(z)=\frac{1}{1+e^{-z}} ,
+\end{equation}
+which always returns a value between $0$ and $1$. We read $p$ as the
+probability that the tumor is malignant~\cite[pp.~205--208]{bishop2006}.
+We will need the derivative of the sigmoid. By the chain rule,
+$\sigma'(z)=e^{-z}/(1+e^{-z})^2$, and since
+$e^{-z}/(1+e^{-z})=1-\sigma(z)$ this simplifies to
+\begin{equation}\label{eq:sigmoidderiv}
+  \sigma'(z)=\sigma(z)\bigl(1-\sigma(z)\bigr)=p(1-p).
+\end{equation}
+
+Next we need a number that says how wrong the weights are. A label $y$
+is $1$ (malignant) or $0$ (benign), and the model gives the observed
+label the probability $p^{\,y}(1-p)^{1-y}$, which is $p$ when $y=1$ and
+$1-p$ when $y=0$. For $n$ tumors we multiply these probabilities, then
+take the logarithm to turn the product into a sum. Good weights make
+this sum large, so we put a minus sign in front to get something to
+minimize, and average over the tumors. We also add a penalty on large
+weights~\cite[pp.~144--145]{bishop2006},~\cite[pp.~119--121]{hastie2009}.
+The loss is
+\begin{equation}\label{eq:loss}
+  L(\vw)=-\frac1n\sum_{i=1}^{n}
+    \Bigl[\,y_i\ln p_i+(1-y_i)\ln(1-p_i)\,\Bigr]
+    +\frac{\reg}{2}\norm{\vw}^2 ,
+  \qquad \reg=0.01 .
+\end{equation}
+A confident correct prediction adds almost nothing to the sum, while a
+confident wrong one adds a lot: if $y_i=1$, the term is near $0$ when
+$p_i$ is near $1$ and grows without bound as $p_i\to0$. The penalty is
+there for a practical reason. If the two classes can be split cleanly,
+the weights would otherwise grow forever and the Hessian below would
+become singular. With the penalty, the minimizer exists and is unique.
+
+\subsection{The Gradient and the Hessian}\label{sec:derivations}
+
+\subsubsection{One weight first}
+Suppose each tumor has just one measurement $x_i$ and there is one
+weight $w$, so $z_i=wx_i$ and $p_i=\sigma(z_i)$. Let
+$\ell_i=-\bigl[y_i\ln p_i+(1-y_i)\ln(1-p_i)\bigr]$ be the loss of tumor
+$i$. The weight affects $\ell_i$ through a chain,
+$w\to z_i\to p_i\to\ell_i$, so the chain rule multiplies three
+derivatives:
+\[
+  \frac{d\ell_i}{dw}
+  =\frac{d\ell_i}{dp_i}\cdot\frac{dp_i}{dz_i}\cdot\frac{dz_i}{dw}
+  =\frac{p_i-y_i}{p_i(1-p_i)}\cdot p_i(1-p_i)\cdot x_i
+  =(p_i-y_i)\,x_i .
+\]
+The first factor is $-y_i/p_i+(1-y_i)/(1-p_i)$, which simplifies to
+$(p_i-y_i)/\bigl[p_i(1-p_i)\bigr]$. The second is
+\eqref{eq:sigmoidderiv}, and the third is $x_i$. The $p_i(1-p_i)$ terms
+cancel. Averaging over the tumors and adding the derivative of the
+penalty,
+\begin{equation}\label{eq:scalargrad}
+  L'(w)=\frac1n\sum_{i=1}^{n}(p_i-y_i)\,x_i+\reg\,w .
+\end{equation}
+Differentiating once more, and using $dp_i/dw=p_i(1-p_i)\,x_i$,
+\begin{equation}\label{eq:scalarhess}
+  L''(w)=\frac1n\sum_{i=1}^{n}p_i(1-p_i)\,x_i^{2}+\reg\;>\;0 .
+\end{equation}
+Every term of the sum is at least zero and $\reg>0$, so $L''>0$. By
+\cref{sec:convex1d}, the one-weight loss has a single valley and a
+single minimizer.
+
+\subsubsection{Many weights}
+With $d$ weights only the last link of the chain changes: the score
+$z_i=\vw\tp\vx_i$ depends on $w_j$ through the $j$-th measurement
+$x_{ij}$. So each coordinate of the gradient is the one-weight result,
+and in vector form
+\begin{equation}\label{eq:gradient}
+  \grad(\vw)=\frac1n\sum_{i=1}^{n}(p_i-y_i)\,\vx_i+\reg\,\vw
+            =\frac1n X\tp(\vp-\vy)+\reg\,\vw .
+\end{equation}
+The factor $p_i-y_i$ is the error on tumor $i$. A tumor that is already
+predicted well has an error near zero and barely moves the weights,
+while a confident mistake moves them a lot, along its own measurements.
+So the mistakes do most of the work in training.
+
+Differentiating the gradient once more, with the same $p(1-p)$ rule,
+gives the Hessian,
+\begin{equation}\label{eq:hessian}
+  H(\vw)=\frac1n X\tp S X+\reg I ,
+  \qquad
+  S=\diag\bigl(p_1(1-p_1),\dots,p_n(1-p_n)\bigr).
+\end{equation}
+Entry $(j,l)$ is $\frac1n\sum_i p_i(1-p_i)\,x_{ij}x_{il}$, plus $\reg$
+when $j=l$. This is the matrix version of \eqref{eq:scalarhess}.
+
+\subsubsection{One valley}
+For any nonzero $\vv$,
+\[
+  \vv\tp H\vv=\frac1n\sum_{i=1}^{n}p_i(1-p_i)\,(\vx_i\tp\vv)^2
+              +\reg\norm{\vv}^2 .
+\]
+The sum is at least zero and the last term is strictly positive. So
+$H\succ0$ for every $\vw$: the loss has a single minimum, and any point
+where the gradient is zero is the answer. The same argument shows
+$\lmin\ge\reg$, so $\kappa$ is finite and $H$ can be inverted.

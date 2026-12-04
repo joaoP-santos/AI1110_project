@@ -1,0 +1,37 @@
+% 07_conclusion.tex  Part 4. Owner: Member 4
+In this project we trained a model to tell malignant breast tumors from
+benign ones. Training the model meant finding the weights that make a
+loss function as small as possible, which is a calculus problem.
+
+We used calculus in three steps. We took derivatives to find the slope
+of the loss, which tells us which way is downhill. We took second
+derivatives to find its curvature, which tells us how sharply it bends.
+We then used eigenvalues to see that a problem with 30 weights behaves
+like 30 separate one-variable problems. Because the loss has a single
+minimum, both methods we tested head for the same answer.
+
+We compared two ways of reaching it. Gradient descent uses only the
+slope, with one step size for every direction. Newton's method also uses
+the curvature, so each direction gets its own step. The experiments
+showed the difference. When the data was standardized, the condition
+number dropped from about $3.9\times10^{6}$ to $22$, and gradient
+descent converged in about $2{,}500$ steps. On the raw data it had not
+converged after $10{,}000$. Newton's method needed only $9$ and $7$
+steps either way.
+
+This is why the mathematics matters. Without the Hessian and its
+eigenvalues, we could only have observed that gradient descent was slow
+on the raw data. With them, we could predict the slowdown from the
+condition number and explain why standardizing the measurements fixes
+it. Calculus gave us a way to train the model and a way to understand
+how well the training would go.
+
+Newton's method is not always the better choice. Each of its steps is
+more expensive, because it has to build and solve with the Hessian
+matrix. This is easy with 30 weights, but with millions of weights it
+becomes impossible. This is why large AI models mostly use
+gradient-based methods.
+
+Our results come from one dataset and only $114$ test tumors. They show
+how calculus explains these methods, and they are not a tool for
+diagnosis.

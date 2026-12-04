@@ -1,0 +1,113 @@
+% 03_prelim_nd.tex  Part 2b: calculus in many variables (simplified)
+\subsection{Calculus in Many Variables}\label{sec:prelimnd}
+
+Our loss depends on $d=30$ weights, $\vw=(w_1,\dots,w_d)\tp$. Each tool
+from the one-variable case has a many-variable version.
+
+\subsubsection{The gradient}
+The partial derivative $\partial L/\partial w_j$ is the slope of $L$
+along the $j$-th weight when the other weights are held fixed. Together
+the $d$ slopes form the \emph{gradient},
+\[
+  \grad(\vw)=\Bigl(\frac{\partial L}{\partial w_1},\dots,
+             \frac{\partial L}{\partial w_d}\Bigr)\tp .
+\]
+The slope of $L$ in any other direction $\vv$ (a unit vector) comes from
+the chain rule:
+\begin{equation}\label{eq:dirderiv}
+  \text{slope along }\vv
+  =\sum_{j=1}^{d}\frac{\partial L}{\partial w_j}\,v_j
+  =\grad\tp\vv=\norm{\grad}\cos\theta ,
+\end{equation}
+where $\theta$ is the angle between $\vv$ and $\grad$. This is most
+negative at $\theta=\pi$, when $\vv$ points exactly against the
+gradient. So $-\grad$ is the steepest downhill direction, and the
+one-variable rule becomes $\vw\leftarrow\vw-\alpha\grad(\vw)$. This is
+gradient descent.
+
+\subsubsection{The Hessian}
+The curvature becomes a matrix, the \emph{Hessian} $H$, whose entries
+$H_{jl}=\partial^2L/\partial w_j\,\partial w_l$ are the second partial
+derivatives. The diagonal entry $H_{jj}$ is the curvature along the
+$j$-th weight, and the off-diagonal entries show how the weights are
+coupled. The matrix $H$ is symmetric. Applying the one-variable second
+derivative to the loss along a line in direction $\vv$, the chain rule
+shows that the curvature in that direction is
+\begin{equation}\label{eq:curvdir}
+  \vv\tp H\,\vv .
+\end{equation}
+Replacing the slope and curvature in \eqref{eq:taylor1d} by $\grad$ and
+$H$ gives the many-variable Taylor expansion,
+\begin{equation}\label{eq:taylornd}
+  L(\vw+\vh)\;\approx\;L(\vw)+\grad\tp\vh+\tfrac12\,\vh\tp H\,\vh .
+\end{equation}
+This is a bowl-shaped paraboloid in $\vh$, the many-variable tangent
+parabola. Jumping to its lowest point gives Newton's method in
+\cref{sec:algorithms}.
+
+\subsubsection{One valley again}
+\begin{definition}\label{def:psd}
+A symmetric matrix $H$ is \emph{positive definite}, written $H\succ0$,
+if $\vv\tp H\vv>0$ for every nonzero $\vv$.
+\end{definition}
+By \eqref{eq:curvdir} this says the surface curves upward along every
+line. If $H\succ0$ everywhere, then as in one variable there is a
+single valley and a single minimizer, and any point where
+$\grad=\vzero$ is it~\cite{boyd2004}.
+
+\subsubsection{Eigenvalues are the curvatures}
+\begin{theorem}[Spectral theorem~\cite{strang2016}]\label{thm:spectral}
+A real symmetric $d\times d$ matrix $H$ has $d$ perpendicular unit
+eigenvectors $\vq_1,\dots,\vq_d$, with real eigenvalues
+$\lambda_1\ge\dots\ge\lambda_d$, so that $H\vq_j=\lambda_j\vq_j$.
+\end{theorem}
+Along $\vq_j$ the curvature \eqref{eq:curvdir} is
+$\vq_j\tp H\vq_j=\lambda_j$. So
+\textbf{the eigenvalues are the one-variable curvatures along the
+eigenvector directions}. The curvature in any other direction is a mix
+of them, never larger than $\lmax=\lambda_1$ and never smaller than
+$\lmin=\lambda_d$, and $H\succ0$ exactly when $\lmin>0$.
+
+Now measure a step $\vh$ along the eigenvectors, $u_j=\vq_j\tp\vh$. The
+quadratic term in \eqref{eq:taylornd} then splits into separate pieces,
+\begin{equation}\label{eq:decouple}
+  \tfrac12\,\vh\tp H\vh=\sum_{j=1}^{d}\tfrac12\,\lambda_j\,u_j^2 ,
+\end{equation}
+so along these axes the bowl is a sum of $d$ independent one-variable
+parabolas, each one the worked example with $a=\lambda_j$. This is the
+link between one variable and many.
+
+\subsubsection{The condition number}
+The ratio
+\begin{equation}\label{eq:kappa}
+  \kappa=\frac{\lmax}{\lmin}\;\ge\;1
+\end{equation}
+is the \emph{condition number}. If $\kappa$ is close to $1$, all the
+curvatures are similar and the bowl is round, so $-\grad$ points almost
+straight at the minimum. If $\kappa$ is large, the bowl is a long narrow
+ravine, steep across and nearly flat along, and $-\grad$ points mostly
+across it. In one variable $\kappa=1$ always, so this problem only
+appears with many variables: gradient descent has one $\alpha$ that must
+work for every $\lambda_j$ at once. \Cref{tab:correspondence} sums up
+the correspondence.
+
+\begin{table}[t]
+\centering
+\caption{One-variable tools and their many-variable counterparts.}
+\label{tab:correspondence}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Concept & One variable & Many variables\\
+\midrule
+Slope            & $L'(w)$        & $\grad(\vw)$\\
+Curvature        & $L''(w)$       & $H(\vw)$, with eigenvalues $\lambda_1\ge\dots\ge\lambda_d$\\
+Local model      & $L+L'h+\tfrac12L''h^2$ & $L+\grad\tp\vh+\tfrac12\vh\tp H\vh$\\
+One valley       & $L''>0$        & $H\succ0$\\
+Newton step      & $-L'/L''$      & $-H^{-1}\grad$ (solve $H\vh=-\grad$)\\
+Stable step size & $0<\alpha<2/a$ & $0<\alpha<2/\lmax$ (\cref{sec:algorithms})\\
+Conditioning     & $\kappa=1$     & $\kappa=\lmax/\lmin\ge1$\\
+\bottomrule
+\end{tabular}
+\end{table}
